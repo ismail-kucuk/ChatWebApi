@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Chat</title>
+    <!-- SignalR kütüphanesini doğru şekilde ekleyin -->
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@5.0.10/dist/browser/signalr.min.js"></script>
+    <style>
+        /* Basit stil */
+        #messages { max-height: 400px; overflow-y: scroll; }
+        .message { padding: 5px; margin: 2px; background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Chat Application</h1>
+    
+    <div>
+        <label for="roomName">Room Name:</label>
+        <input type="text" id="roomName" placeholder="Enter room name">
+        <button onclick="joinRoom()">Join Room</button>
+    </div>
+    
+    <div id="messages"></div>
+    
+    <div>
+        <input type="text" id="messageInput" placeholder="Type a message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+    
+    <script>
+        let connection;
+        let roomName;
+
+        // Bağlantıyı başlatma
+        function startConnection() {
+            connection = new signalR.HubConnectionBuilder()
+                .withUrl("/chatHub") // Hub URL
+                .build();
+
+            connection.on("ReceiveMessage", function (user, message) {
+                // Gelen mesajları ekrana yazdırma
+                const messageElement = document.createElement("div");
+                messageElement.classList.add("message");
+                messageElement.innerText = `${user}: ${message}`;
+                document.getElementById("messages").appendChild(messageElement);
+            });
+
+            connection.start().catch(function (err) {
+                return console.error(err.toString());
+            });
+        }
+
+        // Odaya katılma fonksiyonu
+        function joinRoom() {
+            roomName = document.getElementById("roomName").value;
+
+            if (roomName) {
+                connection.invoke("JoinRoom", roomName)
+                    .catch(function (err) {
+                        return console.error(err.toString());
+                    });
+
+                // Odanın geçmiş mesajlarını al
+                getRoomMessages();
+            } else {
+                alert("Please enter a room name.");
+            }
+        }
+
+        // Odanın geçmiş mesajlarını alma fonksiyonu
+        function getRoomMessages() {
+            if (roomName) {
+                connection.invoke("GetRoomMessages", roomName)
+                    .catch(function (err) {
+                        return console.error(err.toString());
+                    });
+            }
+        }
+
+        // Mesaj gönderme fonksiyonu
+        function sendMessage() {
+            const message = document.getElementById("messageInput").value;
+
+            if (message && roomName) {
+                const userId = 1; // Örnek kullanıcı ID'si
+                connection.invoke("SendMessage", roomName, message, userId)
+                    .catch(function (err) {
+                        return console.error(err.toString());
+                    });
+
+                document.getElementById("messageInput").value = ""; // Mesaj kutusunu temizle
+            } else {
+                alert("Please enter a message.");
+            }
+        }
+
+        // Sayfa yüklendiğinde bağlantıyı başlat
+        document.addEventListener("DOMContentLoaded", function () {
+            // Buradaki startConnection fonksiyonunu doğru zamanda çağırıyoruz.
+            startConnection();
+        });
+    </script>
+</body>
+</html>

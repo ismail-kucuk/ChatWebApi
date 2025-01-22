@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Real-Time Song Updates</title>
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@7.0.5/dist/browser/signalr.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        .song-info {
+            margin-top: 50px;
+            font-size: 1.5em;
+        }
+        .loading {
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Şu An Çalan Şarkı</h1>
+    <div id="status" class="loading">SignalR sunucusuna bağlanılıyor...</div>
+    <div class="song-info">
+        <p><strong>Şarkı:</strong> <span id="song">Bekleniyor...</span></p>
+        <p><strong>Sanatçı:</strong> <span id="artist">Bekleniyor...</span></p>
+    </div>
+
+    <script>
+        // SignalR bağlantısını oluştur
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("http://localhost:5051/chathub") // Backend URL'nizi buraya koyun
+            .build();
+
+        // Şarkı güncellemesi geldiğinde DOM'u güncelle
+        connection.on("ReceiveSongUpdate", (song, artist) => {
+            document.getElementById("song").textContent = song;
+            document.getElementById("artist").textContent = artist;
+            document.getElementById("status").textContent = "Bağlantı başarılı!";
+        });
+
+        // SignalR bağlantısını başlat
+        connection.start()
+            .then(() => {
+                document.getElementById("status").textContent = "SignalR bağlantısı kuruldu.";
+            })
+            .catch(err => {
+                console.error("SignalR bağlantı hatası:", err);
+                document.getElementById("status").textContent = "Bağlantı hatası. Lütfen tekrar deneyin.";
+            });
+    </script>
+</body>
+</html>

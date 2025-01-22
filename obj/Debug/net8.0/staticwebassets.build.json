@@ -1,0 +1,58 @@
+{
+  "Version": 1,
+  "Hash": "B/h6SAYwFw53ldH4GHsy+dfuRIa2O68vJ32GCKu4poU=",
+  "Source": "MyWebApiProject",
+  "BasePath": "_content/MyWebApiProject",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "MyWebApiProject/wwwroot",
+      "Source": "MyWebApiProject",
+      "ContentRoot": "/Users/ismailkucuk/MyWebApiProject/wwwroot/",
+      "BasePath": "_content/MyWebApiProject",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "/Users/ismailkucuk/MyWebApiProject/wwwroot/index.html",
+      "SourceId": "MyWebApiProject",
+      "SourceType": "Discovered",
+      "ContentRoot": "/Users/ismailkucuk/MyWebApiProject/wwwroot/",
+      "BasePath": "_content/MyWebApiProject",
+      "RelativePath": "index.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/index.html"
+    },
+    {
+      "Identity": "/Users/ismailkucuk/MyWebApiProject/wwwroot/spotify.html",
+      "SourceId": "MyWebApiProject",
+      "SourceType": "Discovered",
+      "ContentRoot": "/Users/ismailkucuk/MyWebApiProject/wwwroot/",
+      "BasePath": "_content/MyWebApiProject",
+      "RelativePath": "spotify.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/spotify.html"
+    }
+  ]
+}

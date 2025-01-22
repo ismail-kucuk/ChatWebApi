@@ -1,0 +1,29 @@
+{
+  "Files": [
+    {
+      "Id": "/Users/ismailkucuk/MyWebApiProject/wwwroot/index.html",
+      "PackagePath": "staticwebassets/index.html"
+    },
+    {
+      "Id": "/Users/ismailkucuk/MyWebApiProject/wwwroot/spotify.html",
+      "PackagePath": "staticwebassets/spotify.html"
+    },
+    {
+      "Id": "obj/Release/net8.0/staticwebassets/msbuild.MyWebApiProject.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj/Release/net8.0/staticwebassets/msbuild.build.MyWebApiProject.props",
+      "PackagePath": "build\\MyWebApiProject.props"
+    },
+    {
+      "Id": "obj/Release/net8.0/staticwebassets/msbuild.buildMultiTargeting.MyWebApiProject.props",
+      "PackagePath": "buildMultiTargeting\\MyWebApiProject.props"
+    },
+    {
+      "Id": "obj/Release/net8.0/staticwebassets/msbuild.buildTransitive.MyWebApiProject.props",
+      "PackagePath": "buildTransitive\\MyWebApiProject.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

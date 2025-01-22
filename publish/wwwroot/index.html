@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SignalR Chat</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.7/signalr.min.js"></script>
+    <style>
+        /* Tasarım değişmediği için aynı kalıyor */
+    </style>
+</head>
+<body>
+    <h1>Chat Uygulaması</h1>
+    <ul id="messagesList"></ul>
+    
+    <div id="inputContainer">
+        <input type="text" id="userInput" placeholder="Kullanıcı adı" />
+        <input type="text" id="roomInput" placeholder="Oda adı" />
+        <input type="text" id="senderIdInput" placeholder="Gönderen ID" />
+        <input type="text" id="receiverIdInput" placeholder="Alıcı ID" />
+        <div class="flex">
+            <input type="text" id="messageInput" placeholder="Mesaj" />
+            <button onclick="sendMessage()">Gönder</button>
+        </div>
+        <div class="flex">
+            <button onclick="joinRoom()">Odaya Katıl</button>
+            <button onclick="getRoomMessages()">Geçmişi Al</button>
+            <button onclick="getUserLastMessages()">Son Mesajlar</button>
+        </div>
+    </div>
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .build();
+
+        // Odaya katılma fonksiyonu
+        function joinRoom() {
+            const room = document.getElementById("roomInput").value;
+            connection.invoke("JoinRoom", room)
+                .catch(err => console.error(err.toString()));
+            getRoomMessages(); // Yeni odaya geçerken geçmişi al
+        }
+
+        // Mesaj gönderme fonksiyonu
+        function sendMessage() {
+            const user = document.getElementById("userInput").value;
+            const message = document.getElementById("messageInput").value;
+            const room = document.getElementById("roomInput").value;
+            const senderId = document.getElementById("senderIdInput").value;
+            const receiverId = document.getElementById("receiverIdInput").value;
+
+            // API'ye mesaj gönderimi
+            fetch("/api/chat/send-message", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user: user,
+                    message: message,
+                    room: room,
+                    senderId: senderId,
+                    receiverId: receiverId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Mesaj gönderildi:", data);
+            })
+            .catch(error => {
+                console.error("Mesaj gönderimi sırasında hata oluştu:", error);
+            });
+        }
+
+        // Odadaki geçmiş mesajları alma fonksiyonu
+        function getRoomMessages() {
+            const room = document.getElementById("roomInput").value;
+            connection.invoke("GetRoomMessages", room)
+                .catch(err => console.error(err.toString()));
+        }
+
+        // Kullanıcının son mesajlarını alma fonksiyonu
+        function getUserLastMessages() {
+            const user = document.getElementById("userInput").value;
+            connection.invoke("GetUserLastMessages", user)
+                .catch(err => console.error(err.toString()));
+        }
+
+        // SignalR'dan gelen mesajları işleme
+        connection.on("ReceiveMessage", (message) => {
+            const li = document.createElement("li");
+            li.textContent = `${message.user}: ${message.content} (${new Date(message.timestamp).toLocaleString()})`;
+            document.getElementById("messagesList").appendChild(li);
+        });
+
+        // Geçmiş mesajları alma
+        connection.on("ReceiveHistory", (messages) => {
+            document.getElementById("messagesList").innerHTML = "";
+            messages.forEach(message => {
+                const li = document.createElement("li");
+                li.textContent = `${message.user}: ${message.content} (${new Date(message.timestamp).toLocaleString()})`;
+                document.getElementById("messagesList").appendChild(li);
+            });
+        });
+
+        // Kullanıcının son mesajlarını alma
+        connection.on("ReceiveUserLastMessages", (latestMessages) => {
+            document.getElementById("messagesList").innerHTML = "";
+            latestMessages.forEach(message => {
+                const li = document.createElement("li");
+                li.textContent = `${message.user}: ${message.content} (${new Date(message.timestamp).toLocaleString()})`;
+                document.getElementById("messagesList").appendChild(li);
+            });
+        });
+
+        // SignalR bağlantısını başlatma
+        connection.start()
+            .catch(err => console.error(err.toString()));
+    </script>
+</body>
+</html>
