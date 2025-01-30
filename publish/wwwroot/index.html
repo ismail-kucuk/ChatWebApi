@@ -2,120 +2,104 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SignalR Chat</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.7/signalr.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Chat</title>
+    <!-- SignalR kütüphanesini doğru şekilde ekleyin -->
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@5.0.10/dist/browser/signalr.min.js"></script>
     <style>
-        /* Tasarım değişmediği için aynı kalıyor */
+        /* Basit stil */
+        #messages { max-height: 400px; overflow-y: scroll; }
+        .message { padding: 5px; margin: 2px; background-color: #f0f0f0; }
     </style>
 </head>
 <body>
-    <h1>Chat Uygulaması</h1>
-    <ul id="messagesList"></ul>
+    <h1>Chat Application</h1>
     
-    <div id="inputContainer">
-        <input type="text" id="userInput" placeholder="Kullanıcı adı" />
-        <input type="text" id="roomInput" placeholder="Oda adı" />
-        <input type="text" id="senderIdInput" placeholder="Gönderen ID" />
-        <input type="text" id="receiverIdInput" placeholder="Alıcı ID" />
-        <div class="flex">
-            <input type="text" id="messageInput" placeholder="Mesaj" />
-            <button onclick="sendMessage()">Gönder</button>
-        </div>
-        <div class="flex">
-            <button onclick="joinRoom()">Odaya Katıl</button>
-            <button onclick="getRoomMessages()">Geçmişi Al</button>
-            <button onclick="getUserLastMessages()">Son Mesajlar</button>
-        </div>
+    <div>
+        <label for="roomName">Room Name:</label>
+        <input type="text" id="roomName" placeholder="Enter room name">
+        <button onclick="joinRoom()">Join Room</button>
     </div>
-
+    
+    <div id="messages"></div>
+    
+    <div>
+        <input type="text" id="messageInput" placeholder="Type a message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+    
     <script>
-        const connection = new signalR.HubConnectionBuilder()
-            .withUrl("/chatHub")
-            .build();
+        let connection;
+        let roomName;
+
+        // Bağlantıyı başlatma
+        function startConnection() {
+            connection = new signalR.HubConnectionBuilder()
+                .withUrl("/chatHub") // Hub URL
+                .build();
+
+            connection.on("ReceiveMessage", function (user, message) {
+                // Gelen mesajları ekrana yazdırma
+                const messageElement = document.createElement("div");
+                messageElement.classList.add("message");
+                messageElement.innerText = `${user}: ${message}`;
+                document.getElementById("messages").appendChild(messageElement);
+            });
+
+            connection.start().catch(function (err) {
+                return console.error(err.toString());
+            });
+        }
 
         // Odaya katılma fonksiyonu
         function joinRoom() {
-            const room = document.getElementById("roomInput").value;
-            connection.invoke("JoinRoom", room)
-                .catch(err => console.error(err.toString()));
-            getRoomMessages(); // Yeni odaya geçerken geçmişi al
+            roomName = document.getElementById("roomName").value;
+
+            if (roomName) {
+                connection.invoke("JoinRoom", roomName)
+                    .catch(function (err) {
+                        return console.error(err.toString());
+                    });
+
+                // Odanın geçmiş mesajlarını al
+                getRoomMessages();
+            } else {
+                alert("Please enter a room name.");
+            }
+        }
+
+        // Odanın geçmiş mesajlarını alma fonksiyonu
+        function getRoomMessages() {
+            if (roomName) {
+                connection.invoke("GetRoomMessages", roomName)
+                    .catch(function (err) {
+                        return console.error(err.toString());
+                    });
+            }
         }
 
         // Mesaj gönderme fonksiyonu
         function sendMessage() {
-            const user = document.getElementById("userInput").value;
             const message = document.getElementById("messageInput").value;
-            const room = document.getElementById("roomInput").value;
-            const senderId = document.getElementById("senderIdInput").value;
-            const receiverId = document.getElementById("receiverIdInput").value;
 
-            // API'ye mesaj gönderimi
-            fetch("/api/chat/send-message", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    user: user,
-                    message: message,
-                    room: room,
-                    senderId: senderId,
-                    receiverId: receiverId
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                console.log("Mesaj gönderildi:", data);
-            })
-            .catch(error => {
-                console.error("Mesaj gönderimi sırasında hata oluştu:", error);
-            });
+            if (message && roomName) {
+                const userId = 1; // Örnek kullanıcı ID'si
+                connection.invoke("SendMessage", roomName, message, userId)
+                    .catch(function (err) {
+                        return console.error(err.toString());
+                    });
+
+                document.getElementById("messageInput").value = ""; // Mesaj kutusunu temizle
+            } else {
+                alert("Please enter a message.");
+            }
         }
 
-        // Odadaki geçmiş mesajları alma fonksiyonu
-        function getRoomMessages() {
-            const room = document.getElementById("roomInput").value;
-            connection.invoke("GetRoomMessages", room)
-                .catch(err => console.error(err.toString()));
-        }
-
-        // Kullanıcının son mesajlarını alma fonksiyonu
-        function getUserLastMessages() {
-            const user = document.getElementById("userInput").value;
-            connection.invoke("GetUserLastMessages", user)
-                .catch(err => console.error(err.toString()));
-        }
-
-        // SignalR'dan gelen mesajları işleme
-        connection.on("ReceiveMessage", (message) => {
-            const li = document.createElement("li");
-            li.textContent = `${message.user}: ${message.content} (${new Date(message.timestamp).toLocaleString()})`;
-            document.getElementById("messagesList").appendChild(li);
+        // Sayfa yüklendiğinde bağlantıyı başlat
+        document.addEventListener("DOMContentLoaded", function () {
+            // Buradaki startConnection fonksiyonunu doğru zamanda çağırıyoruz.
+            startConnection();
         });
-
-        // Geçmiş mesajları alma
-        connection.on("ReceiveHistory", (messages) => {
-            document.getElementById("messagesList").innerHTML = "";
-            messages.forEach(message => {
-                const li = document.createElement("li");
-                li.textContent = `${message.user}: ${message.content} (${new Date(message.timestamp).toLocaleString()})`;
-                document.getElementById("messagesList").appendChild(li);
-            });
-        });
-
-        // Kullanıcının son mesajlarını alma
-        connection.on("ReceiveUserLastMessages", (latestMessages) => {
-            document.getElementById("messagesList").innerHTML = "";
-            latestMessages.forEach(message => {
-                const li = document.createElement("li");
-                li.textContent = `${message.user}: ${message.content} (${new Date(message.timestamp).toLocaleString()})`;
-                document.getElementById("messagesList").appendChild(li);
-            });
-        });
-
-        // SignalR bağlantısını başlatma
-        connection.start()
-            .catch(err => console.error(err.toString()));
     </script>
 </body>
 </html>

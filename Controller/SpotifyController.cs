@@ -9,22 +9,17 @@ using ChatWebApi.Models.Token;
 using System.Net.Http.Headers;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Authorization;
 namespace ChatWebApi.Controllers.Spotify
 {
     [ApiController]
     [Route("api/{action}")]
-    public class SpotifyController : ControllerBase
+    public class SpotifyController(IConfiguration configuration) : ControllerBase
     {
-        private readonly IHubContext<ChatHub> _hubContext;
-
         TokenModels Token = new TokenModels();
-        tokn tokn = new tokn();
-        Session session = new Session();
-        music music = new music();
         profiles profil = new profiles();
 
-        private readonly IConfiguration _configuration;
-        public SpotifyController(IConfiguration configuration) { _configuration = configuration; }
+        private readonly IConfiguration _configuration = configuration;
 
         [HttpGet]
         public RedirectResult Authorize()

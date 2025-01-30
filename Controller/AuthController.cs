@@ -35,8 +35,8 @@ public class AuthController : ControllerBase
         var refreshToken = GenerateRefreshToken();
 
         // Refresh Token'ı kaydet
-        user.RefreshToken = refreshToken.Token;
-        user.RefreshTokenExpiryDate = refreshToken.ExpiryDate;
+        // user.RefreshToken = refreshToken.Token;
+        // user.RefreshTokenExpiryDate = refreshToken.ExpiryDate;
 
         _context.Users.Update(user);
         await _context.SaveChangesAsync();
@@ -54,26 +54,26 @@ public class AuthController : ControllerBase
     [HttpPost("refresh-token")]
     public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest1 request)
     {
-        var user = await _context.Users.SingleOrDefaultAsync(u => u.RefreshToken == request.RefreshToken);
-        if (user == null || user.RefreshTokenExpiryDate <= DateTime.UtcNow)
-        {
-            return Unauthorized("Geçersiz veya süresi dolmuş refresh token.");
-        }
+        // var user = await _context.Users.SingleOrDefaultAsync(u => u.RefreshToken == request.RefreshToken);
+        // if (user == null || user.RefreshTokenExpiryDate <= DateTime.UtcNow)
+        // {
+        //     return Unauthorized("Geçersiz veya süresi dolmuş refresh token.");
+        // }
 
-        var newAccessToken = GenerateJwtToken(user);
-        var newRefreshToken = GenerateRefreshToken();
+        // var newAccessToken = GenerateJwtToken(user);
+        // var newRefreshToken = GenerateRefreshToken();
 
-        // Yeni refresh token'ı kaydet
-        user.RefreshToken = newRefreshToken.Token;
-        user.RefreshTokenExpiryDate = newRefreshToken.ExpiryDate;
+        // // Yeni refresh token'ı kaydet
+        // user.RefreshToken = newRefreshToken.Token;
+        // user.RefreshTokenExpiryDate = newRefreshToken.ExpiryDate;
 
-        _context.Users.Update(user);
-        await _context.SaveChangesAsync();
+        // _context.Users.Update(user);
+        // await _context.SaveChangesAsync();
 
         return Ok(new
         {
-            AccessToken = newAccessToken,
-            RefreshToken = newRefreshToken.Token
+            //     AccessToken = newAccessToken,
+            //     RefreshToken = newRefreshToken.Token
         });
     }
 

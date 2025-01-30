@@ -7,8 +7,10 @@ using MyWebApiProject.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+
 public class ChatHub : Hub
 {
+    UserRoom userRoom;
     private readonly ApplicationDbContext _context;
     private readonly IConfiguration _configuration;
 
@@ -40,25 +42,37 @@ public class ChatHub : Hub
             _context.ChatRooms.Add(chatRoom);
             await _context.SaveChangesAsync();
         }
+        var userRoom = await _context.UserRooms
+       .FirstOrDefaultAsync(ur => ur.UserId == userId && ur.RoomId == chatRoom.Id);
 
+        if (userRoom == null)
+        {
+            // Kullanıcı odaya katılmamışsa ekle
+            userRoom = new UserRoom
+            {
+                UserId = userId,
+                RoomId = chatRoom.Id,
+                JoinedAt = DateTime.UtcNow
+            };
+            _context.UserRooms.Add(userRoom);
+            await _context.SaveChangesAsync();
+        }
         // Mesajı kaydet
         var newMessage = new Message
         {
-            Id = 1,
-            RoomId = chatRoom.Id, // Veritabanında oluşturulan veya bulunan odanın Id'si
             Content = message,
-            UserId = userId,
             SentAt = DateTime.UtcNow,
+            UserId = userId,
+            RoomId = chatRoom.Id, // Veritabanında oluşturulan veya bulunan odanın Id'si
+            chatRoomId = chatRoom.Id
 
         };
         _context.Messages.Add(newMessage);
         await _context.SaveChangesAsync();
-
         // SignalR grubuna mesaj gönder
         await Clients.Group(roomName).SendAsync("ReceiveMessage", userId, message);
     }
-
-    // Odanın geçmiş mesajlarını alma metodu
+    // Kullanıcı odaya katıldığında en son mesajı al
     public async Task GetRoomMessages(string roomName)
     {
         var connectionString = "Server=31.57.156.116,1433;Database=Users;User Id=ismail;Password=123qweASD.;TrustServerCertificate=true;";
@@ -68,7 +82,7 @@ public class ChatHub : Hub
             await connection.OpenAsync();
 
             // RoomId'ye göre mesajları çekme
-            var query = "SELECT * FROM [Message] WHERE RoomId = @roomName ORDER BY SentAt DESC";
+            var query = "SELECT * FROM Messages WHERE RoomId = @roomName ORDER BY SentAt DESC";
 
             using (var command = new SqlCommand(query, connection))
             {

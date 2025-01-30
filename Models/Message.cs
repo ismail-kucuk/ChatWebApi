@@ -9,4 +9,5 @@ public class Message
     public int RoomId { get; set; }
 
     // Navigation Properties
+    public int chatRoomId { get; set; }
 }

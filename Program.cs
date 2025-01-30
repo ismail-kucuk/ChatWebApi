@@ -12,44 +12,43 @@ var builder = WebApplication.CreateBuilder(args);
 
 // JWT ayarlarını al
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var secretKey = Encoding.UTF8.GetBytes(jwtSettings["Secret"]);
+var secretKey = Encoding.UTF8.GetBytes(jwtSettings.GetValue<string>("Secret") ?? throw new InvalidOperationException("Secret key is missing"));
 
 // Veritabanı servisini ekle
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
+
+// CORS politikası
 builder.Services.AddCors(options =>
 {
-   options.AddPolicy("AllowAllOrigins", builder =>
-       builder.AllowAnyOrigin()  // Tüm origin'lere izin verir
-              .AllowAnyMethod()  // Tüm HTTP metodlarına izin verir
-              .AllowAnyHeader()); // Tüm başlıklara izin verir
+    options.AddPolicy("AllowAllOrigins", builder =>
+        builder.AllowAnyOrigin()
+               .AllowAnyMethod()
+               .AllowAnyHeader());
 });
 
-
-
-// Add Authentication
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-}).AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
+// Authentication (JWT)
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidAudience = builder.Configuration["Jwt:Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(secretKey) // Secret key'i buraya ekliyoruz
-    };
-});
-builder.Services.AddDistributedMemoryCache(); // Session için in-memory cache
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtSettings.GetValue<string>("Issuer"),
+            ValidAudience = jwtSettings.GetValue<string>("Audience"),
+            IssuerSigningKey = new SymmetricSecurityKey(secretKey)
+        };
+    });
+
+// Session yönetimi
+builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // Session timeout süresi
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
@@ -62,20 +61,19 @@ builder.Services.AddControllers();
 builder.Services.AddScoped<SpotifyController>();
 
 var app = builder.Build();
+
+app.UseRouting(); // Önce yönlendirmeyi aktif et
+
 app.UseCors("AllowAllOrigins");
 
-// Authentication ve Authorization kullan
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseAuthentication(); // Kimlik doğrulamayı önce yap
+app.UseAuthorization();  // Yetkilendirme burada olmalı
+
 app.UseSession();
-// Route'ları kullan
-app.UseRouting();
 app.UseStaticFiles(); // Statik dosyaları sunma
 
-// SignalR endpoint'i ekle
+// SignalR ve API endpoint'leri
 app.MapHub<ChatHub>("/chatHub");
-
-// API Controller'ları endpoint olarak ekle
 app.MapControllers();
 
 app.Run();

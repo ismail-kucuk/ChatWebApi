@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Son Mesajlar</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+        }
+        #messages {
+            list-style: none;
+            padding: 0;
+        }
+        .message-item {
+            background: #f4f4f4;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Son Mesajlar</h2>
+    <ul id="messages"></ul>
+
+    <script>
+        const userId = 1; // Kullanıcı ID'si (Backend'den alınabilir)
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("http://localhost:5051/chatHub") // SignalR hub adresi
+            .configureLogging(signalR.LogLevel.Information)
+            .build();
+
+        connection.on("ReceiveMessagess", function(roomsWithLatestMessages) {
+            const messageList = document.getElementById("messages");
+            messageList.innerHTML = ""; // Önceki mesajları temizle
+
+            roomsWithLatestMessages.forEach(roomData => {
+                const room = roomData.Room;
+                const latestMessage = roomData.LatestMessage;
+
+                const li = document.createElement("li");
+                li.classList.add("message-item");
+                li.innerHTML = `
+                    <strong>Oda:</strong> ${room.name || "Bilinmeyen Oda"}<br>
+                    <strong>Son Mesaj:</strong> ${latestMessage ? latestMessage.content : "Henüz mesaj yok"}
+                `;
+                messageList.appendChild(li);
+            });
+        });
+
+        async function startConnection() {
+            try {
+                await connection.start();
+                console.log("SignalR bağlantısı başarılı!");
+
+                // Kullanıcının en son mesajlarını almak için GetLatestMessage çağrısı yap
+                connection.invoke("GetLatestMessage", userId).catch(err => console.error(err));
+            } catch (err) {
+                console.error("Bağlantı hatası:", err);
+                setTimeout(startConnection, 5000); // Bağlantı hatası olursa tekrar dene
+            }
+        }
+
+        // SignalR bağlantısını başlat
+        startConnection();
+    </script>
+</body>
+</html>

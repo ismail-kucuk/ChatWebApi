@@ -152,3 +152,4 @@
 /Users/ismailkucuk/MyWebApiProject/bin/Release/net8.0/web.config
 /Users/ismailkucuk/MyWebApiProject/bin/Release/net8.0/appsettings.Development.json
 /Users/ismailkucuk/MyWebApiProject/bin/Release/net8.0/appsettings.json
+/Users/ismailkucuk/MyWebApiProject/obj/Release/net8.0/MyWebApiProject.sourcelink.json

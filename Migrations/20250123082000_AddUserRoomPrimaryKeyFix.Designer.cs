@@ -12,8 +12,8 @@ using MyWebApiProject.Data;
 namespace MyWebApiProject.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250121214948_AddUserRoomPrimaryKeyFixl")]
-    partial class AddUserRoomPrimaryKeyFixl
+    [Migration("20250123082000_AddUserRoomPrimaryKeyFix")]
+    partial class AddUserRoomPrimaryKeyFix
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -102,7 +102,6 @@ namespace MyWebApiProject.Migrations
                         .HasColumnType("varbinary(max)");
 
                     b.Property<string>("RefreshToken")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("RefreshTokenExpiryDate")

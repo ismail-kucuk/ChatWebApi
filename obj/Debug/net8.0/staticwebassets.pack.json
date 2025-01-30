@@ -1,6 +1,10 @@
 {
   "Files": [
     {
+      "Id": "/Users/ismailkucuk/MyWebApiProject/wwwroot/Getlast.html",
+      "PackagePath": "staticwebassets/Getlast.html"
+    },
+    {
       "Id": "/Users/ismailkucuk/MyWebApiProject/wwwroot/index.html",
       "PackagePath": "staticwebassets/index.html"
     },
