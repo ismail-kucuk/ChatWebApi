@@ -1,19 +1,18 @@
-﻿
-namespace ChatWebApi.Models.Users
+using System.ComponentModel.DataAnnotations;
+
+namespace MyWebApiProject.Models
 {
     public class UsersModels
     {
-        public string id_user { get; set; } = null;
-        public  string usrname { get; set; } = null;
-        public string? fullname { get; set; } = null;
-        public string registerdate { get; set; } = null;
-        public string lastlogin { get; set; } = null;
-        public string? p_number { get; set; } = null;
-        public string? birthdate { get; set; } = null;
-        public string age { get; set; } = null;
-        public string? mailadr { get; set; } = null;
-        public  string password { get; set; } = null;
-        public string imgid { get; set; } = null;
-        public string usrimg { get; set; } = null;
+        public int Id { get; set; } // Primary Key
+        public string Username { get; set; }
+        public string Email { get; set; }
+        public byte[] PasswordHash { get; set; }
+        public byte[] PasswordSalt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // Navigation Property
+        public ICollection<Message> Messages { get; set; } = new List<Message>();
+        public ICollection<UserRoom> UserRooms { get; set; } = new List<UserRoom>();
     }
 }

@@ -36,7 +36,7 @@
             .configureLogging(signalR.LogLevel.Information)
             .build();
 
-        connection.on("ReceiveMessagess", function(roomsWithLatestMessages) {
+        connection.on("ReceiveMessages", function(roomsWithLatestMessages) {
             const messageList = document.getElementById("messages");
             messageList.innerHTML = ""; // Önceki mesajları temizle
 
@@ -60,7 +60,7 @@
                 console.log("SignalR bağlantısı başarılı!");
 
                 // Kullanıcının en son mesajlarını almak için GetLatestMessage çağrısı yap
-                connection.invoke("GetLatestMessage", userId).catch(err => console.error(err));
+                connection.invoke("GetLastMessages", userId).catch(err => console.error(err));
             } catch (err) {
                 console.error("Bağlantı hatası:", err);
                 setTimeout(startConnection, 5000); // Bağlantı hatası olursa tekrar dene

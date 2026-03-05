@@ -1,3 +1,5 @@
+using ChatWebApi.Models.Spotify;
+using ChatWebApi.Models.Users;
 using Microsoft.EntityFrameworkCore;
 using MyWebApiProject.Models;
 namespace MyWebApiProject.Data
@@ -11,14 +13,20 @@ namespace MyWebApiProject.Data
                 optionsBuilder.UseSqlServer("Server=31.57.156.116,44430;Database=Users;User Id=ismail;Password=123qweASD.;TrustServerCertificate=true;");
             }
         }
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<UserRoom>()
-                .HasKey(ur => new { ur.UserId, ur.RoomId }); // Birincil anahtar olarak UserId ve RoomId'yi belirle
-        }
+        public DbSet<Like> Likes { get; set; }
         public required DbSet<ChatRoom> ChatRooms { get; set; }
         public required DbSet<UserRoom> UserRooms { get; set; }
         public required DbSet<Message> Messages { get; set; }
-        public required DbSet<UserModel> Users { get; set; }
+        public required DbSet<UsersModels> Users { get; set; }
+        public required DbSet<TokenModels> SpotifyTokens { get; set; }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<UserRoom>()
+                .HasKey(ur => new { ur.UserId, ur.RoomId, ur.JoinedAt });
+
+            // ... other entity configurations ...
+        }
     }
 }

@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "1jfM8Uo25c+wgWlIA4Ww/I5tDhoDOV/ylIy5XnQeFME=",
+  "Hash": "4ke2KrJHFV/qmwJRdU03tryUFoUdn8V6vbX+CCQPDWg=",
   "Source": "MyWebApiProject",
   "BasePath": "_content/MyWebApiProject",
   "Mode": "Default",
@@ -16,6 +16,25 @@
     }
   ],
   "Assets": [
+    {
+      "Identity": "/Users/ismailkucuk/MyWebApiProject/wwwroot/Getlast.html",
+      "SourceId": "MyWebApiProject",
+      "SourceType": "Discovered",
+      "ContentRoot": "/Users/ismailkucuk/MyWebApiProject/wwwroot/",
+      "BasePath": "_content/MyWebApiProject",
+      "RelativePath": "Getlast.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/Getlast.html"
+    },
     {
       "Identity": "/Users/ismailkucuk/MyWebApiProject/wwwroot/index.html",
       "SourceId": "MyWebApiProject",

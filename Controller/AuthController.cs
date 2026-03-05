@@ -87,7 +87,7 @@ public class AuthController : ControllerBase
 
         CreatePasswordHash(request.Password, out byte[] passwordHash, out byte[] passwordSalt);
 
-        var user = new UserModel
+        var user = new UsersModels
         {
             Username = request.Username,
             Email = request.Email,
@@ -98,10 +98,10 @@ public class AuthController : ControllerBase
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
-        return Ok("Kayıt başarılı!");
+        return CreatedAtAction(nameof(Register), new { id = user.Id }, "Kayıt başarılı!");
     }
 
-    private string GenerateJwtToken(UserModel user)
+    private string GenerateJwtToken(UsersModels user)
     {
         var jwtSettings = _configuration.GetSection("JwtSettings");
         var secretKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Secret"] ?? throw new InvalidOperationException("JWT Secret is not configured")));

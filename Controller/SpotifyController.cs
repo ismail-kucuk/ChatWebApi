@@ -314,8 +314,8 @@ namespace ChatWebApi.Controllers.Spotify
                 return BadRequest("Spotify'dan bilgi alınamadı.");
             }
         }
-        [HttpGet("{musicName}/{artistName}")]
-        public async Task<IActionResult> GetUsersBySong(string musicName, string artistName)
+        [HttpGet("{id}/{musicName}/{artistName}")]
+        public async Task<IActionResult> GetUsersBySong(int id, string musicName, string artistName)
         {
             if (string.IsNullOrEmpty(musicName) || string.IsNullOrEmpty(artistName))
             {
@@ -332,10 +332,11 @@ namespace ChatWebApi.Controllers.Spotify
                 {
                     await connection.OpenAsync();
 
-                    string query = "EXEC GetUsersBySongAndArtist @MusicName, @ArtistName";
+                    string query = "EXEC GetUsersBySongAndArtist @usrıd, @MusicName, @ArtistName";
 
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {
+                        command.Parameters.AddWithValue("@usrıd", id);
                         command.Parameters.AddWithValue("@MusicName", musicName);
                         command.Parameters.AddWithValue("@ArtistName", artistName);
 
@@ -360,6 +361,94 @@ namespace ChatWebApi.Controllers.Spotify
             }
 
             return Ok(users); // Kullanıcıları JSON formatında döndürüyoruz
+        }
+        [HttpGet("{usr_id}")]
+        public async Task<IActionResult> GetPlayerState(int usr_id)
+        {
+            await GetRefreshToken(usr_id);
+            Getautdb(usr_id);
+
+            string url = "https://api.spotify.com/v1/me/player";
+
+            using (HttpClient client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token.access_token);
+
+                var response = await client.GetAsync(url);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseBody = await response.Content.ReadAsStringAsync();
+                    var playerState = JsonConvert.DeserializeObject<dynamic>(responseBody);
+
+                    bool isPlaying = playerState["is_playing"];
+
+                    return Ok(new { isPlaying });
+                }
+                else
+                {
+                    string error = await response.Content.ReadAsStringAsync();
+                    return BadRequest($"Spotify API hatası: {error}");
+                }
+            }
+        }
+        [HttpPut("{usr_id}")]
+        public async Task<IActionResult> GetCurrentlyPlay(int usr_id)
+        {
+            // Token yenileme
+            await GetRefreshToken(usr_id);
+            Getautdb(usr_id);
+
+            string url = "https://api.spotify.com/v1/me/player/play";
+
+            using (HttpClient client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token.access_token);
+
+                // Boş bir JSON body ekle
+                var requestBody = new StringContent("{}", Encoding.UTF8, "application/json");
+
+                var response = await client.PutAsync(url, requestBody);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return Ok("Şarkı başarıyla başlatıldı.");
+                }
+                else
+                {
+                    string error = await response.Content.ReadAsStringAsync();
+                    return BadRequest($"Spotify API hatası: {error}");
+                }
+            }
+        }
+        [HttpPut("{usr_id}")]
+        public async Task<IActionResult> GetCurrentlyPause(int usr_id)
+        {
+            // Token yenileme
+            await GetRefreshToken(usr_id);
+            Getautdb(usr_id);
+
+            string url = "https://api.spotify.com/v1/me/player/pause";
+
+            using (HttpClient client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token.access_token);
+
+                // Boş bir JSON body ekle
+                var requestBody = new StringContent("{}", Encoding.UTF8, "application/json");
+
+                var response = await client.PutAsync(url, requestBody);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return Ok("Şarkı başarıyla durduruldu.");
+                }
+                else
+                {
+                    string error = await response.Content.ReadAsStringAsync();
+                    return BadRequest($"Spotify API hatası: {error}");
+                }
+            }
         }
         [HttpGet("{usr_id}")]
         public string GetProfiles(int usr_id)
