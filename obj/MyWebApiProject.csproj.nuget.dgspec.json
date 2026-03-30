@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/Users/ismailkucuk/Library/Mobile Documents/com~apple~CloudDocs/Downloads/Archive/MyWebApiProject/MyWebApiProject.csproj": {}
+    "/Users/ismailkucuk/Desktop/Archive/MyWebApiProject/MyWebApiProject.csproj": {}
   },
   "projects": {
-    "/Users/ismailkucuk/Library/Mobile Documents/com~apple~CloudDocs/Downloads/Archive/MyWebApiProject/MyWebApiProject.csproj": {
+    "/Users/ismailkucuk/Desktop/Archive/MyWebApiProject/MyWebApiProject.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/ismailkucuk/Library/Mobile Documents/com~apple~CloudDocs/Downloads/Archive/MyWebApiProject/MyWebApiProject.csproj",
+        "projectUniqueName": "/Users/ismailkucuk/Desktop/Archive/MyWebApiProject/MyWebApiProject.csproj",
         "projectName": "MyWebApiProject",
-        "projectPath": "/Users/ismailkucuk/Library/Mobile Documents/com~apple~CloudDocs/Downloads/Archive/MyWebApiProject/MyWebApiProject.csproj",
+        "projectPath": "/Users/ismailkucuk/Desktop/Archive/MyWebApiProject/MyWebApiProject.csproj",
         "packagesPath": "/Users/ismailkucuk/.nuget/packages/",
-        "outputPath": "/Users/ismailkucuk/Library/Mobile Documents/com~apple~CloudDocs/Downloads/Archive/MyWebApiProject/obj/",
+        "outputPath": "/Users/ismailkucuk/Desktop/Archive/MyWebApiProject/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/Users/ismailkucuk/.nuget/NuGet/NuGet.Config"
